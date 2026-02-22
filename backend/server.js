@@ -10,10 +10,8 @@ dotenv.config();
 
 const app = express();
 
-/* ✅ CORS CONFIGURATION (LOCAL + PRODUCTION) */
+/* ✅ CORS CONFIGURATION (PRODUCTION) */
 const allowedOrigins = [
-  'http://localhost:3000',
-  'http://localhost:5173',
   process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/$/, "") : null
 ].filter(Boolean);
 
@@ -62,7 +60,7 @@ const PORT = process.env.PORT || 4000;
 
 /* ✅ START SERVER */
 const server = app.listen(PORT, () => {
-  console.log('Server running on port ${PORT}');
+  console.log(`Server running on port ${PORT}`);
 });
 
 server.on('error', (err) => {

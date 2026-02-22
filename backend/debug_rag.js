@@ -50,9 +50,10 @@ async function testUpload() {
         const form = new FormData();
         form.append('files', fs.createReadStream(filename));
 
-        console.log('Sending request with PDF to http://localhost:4000/api/rag/analyze...');
+        const API_BASE = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
+        console.log(`Sending request with PDF to ${API_BASE}/api/rag/analyze...`);
         try {
-            const response = await axios.post('http://localhost:4000/api/rag/analyze', form, {
+            const response = await axios.post(`${API_BASE}/api/rag/analyze`, form, {
                 headers: {
                     ...form.getHeaders()
                 },
