@@ -1,5 +1,6 @@
 <!doctype html>
 <html>
+
 <head>
   <meta charset="utf-8" />
   <title>TaxBuddy — Tax Analysis</title>
@@ -13,10 +14,12 @@
       margin-bottom: 2rem;
       border-radius: 12px;
     }
+
     .page-header h1 {
       margin: 0;
       font-size: 2rem;
     }
+
     .page-header p {
       margin: 0.5rem 0 0 0;
       opacity: 0.9;
@@ -181,23 +184,24 @@
     }
   </style>
 </head>
+
 <body>
   <nav class="navbar">
-  <div class="nav-left">
-    <span class="brand">💼 TaxBuddy</span>
-  </div>
+    <div class="nav-left">
+      <span class="brand">💼 TaxBuddy</span>
+    </div>
 
-  <div class="nav-center">
-    <a href="dashboard.html" class="active">Dashboard</a>
-    <a href="tax-calculator.html">Tax Calculator</a>
-    <a href="investment.html">Investment Planner</a>
-    <a href="analysis.html">Tax Analysis</a>
-  </div>
+    <div class="nav-center">
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="tax-calculator.html">Tax Calculator</a>
+      <a href="investment.html">Investment Planner</a>
+      <a href="analysis.html">Tax Analysis</a>
+    </div>
 
-  <div class="nav-right">
-    <button class="logout-btn" onclick="logout()">Logout</button>
-  </div>
-</nav>
+    <div class="nav-right">
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
 
 
   <main class="container">
@@ -210,19 +214,20 @@
     <div class="upload-section">
       <h2>Upload Tax Documents</h2>
       <p style="color: #9ca3af; margin-bottom: 1.5rem;">Supported formats: PDF, JPG, PNG, DOC</p>
-      
+
       <div class="upload-zone" id="uploadZone">
         <div class="icon">📤</div>
         <p><strong>Click to upload or drag and drop</strong></p>
         <p style="font-size: 0.85rem;">Tax returns, invoices, deduction proofs</p>
       </div>
-      
+
       <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-      
+
       <div class="file-list" id="fileList"></div>
       <div id="messages"></div>
-      
-      <button id="analyzeBtn" style="margin-top: 1.5rem; padding: 0.75rem 2rem; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: none;">
+
+      <button id="analyzeBtn"
+        style="margin-top: 1.5rem; padding: 0.75rem 2rem; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; display: none;">
         🤖 Analyze Documents
       </button>
     </div>
@@ -244,7 +249,7 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const API_URL = 'http://localhost:4000/api';
+      const API_URL = window.location.origin + '/api';
       const token = localStorage.getItem('tb_token');
       let uploadedFiles = [];
 
@@ -281,157 +286,158 @@
       const fileList = document.getElementById('fileList');
       const analyzeBtn = document.getElementById('analyzeBtn');
 
-    if (uploadZone) uploadZone.addEventListener('click', () => fileInput.click());
+      if (uploadZone) uploadZone.addEventListener('click', () => fileInput.click());
 
-    // Drag and drop
-    if (uploadZone) {
-      uploadZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        uploadZone.style.backgroundColor = 'rgba(79, 70, 229, 0.2)';
-      });
+      // Drag and drop
+      if (uploadZone) {
+        uploadZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          uploadZone.style.backgroundColor = 'rgba(79, 70, 229, 0.2)';
+        });
 
-      uploadZone.addEventListener('dragleave', () => {
-        uploadZone.style.backgroundColor = '';
-      });
+        uploadZone.addEventListener('dragleave', () => {
+          uploadZone.style.backgroundColor = '';
+        });
 
-      uploadZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        uploadZone.style.backgroundColor = '';
-        handleFiles(e.dataTransfer.files);
-      });
+        uploadZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          uploadZone.style.backgroundColor = '';
+          handleFiles(e.dataTransfer.files);
+        });
 
-      fileInput.addEventListener('change', (e) => {
-        handleFiles(e.target.files);
-      });
-    }
+        fileInput.addEventListener('change', (e) => {
+          handleFiles(e.target.files);
+        });
+      }
 
-    function handleFiles(files) {
-      uploadedFiles = Array.from(files);
-      displayFileList();
-      analyzeBtn.style.display = uploadedFiles.length > 0 ? 'block' : 'none';
-    }
+      function handleFiles(files) {
+        uploadedFiles = Array.from(files);
+        displayFileList();
+        analyzeBtn.style.display = uploadedFiles.length > 0 ? 'block' : 'none';
+      }
 
-    function displayFileList() {
-      fileList.innerHTML = '';
-      uploadedFiles.forEach((file, index) => {
-        const div = document.createElement('div');
-        div.className = 'file-item';
-        div.innerHTML = `
+      function displayFileList() {
+        fileList.innerHTML = '';
+        uploadedFiles.forEach((file, index) => {
+          const div = document.createElement('div');
+          div.className = 'file-item';
+          div.innerHTML = `
           <span class="name">📄 ${file.name}</span>
           <span class="action" onclick="removeFile(${index})">Remove</span>
         `;
-        fileList.appendChild(div);
-      });
-    }
-
-    function removeFile(index) {
-      uploadedFiles.splice(index, 1);
-      displayFileList();
-      analyzeBtn.style.display = uploadedFiles.length > 0 ? 'block' : 'none';
-    }
-
-    // Analyze documents
-    analyzeBtn.addEventListener('click', async () => {
-      if (uploadedFiles.length === 0) return;
-
-      analyzeBtn.disabled = true;
-      analyzeBtn.textContent = '⏳ Analyzing...';
-
-      try {
-        const formData = new FormData();
-        // The backend expects field "document"
-        formData.append('document', uploadedFiles[0]);
-        
-        const response = await fetch(`${API_URL}/tax/analyze`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          },
-          body: formData
+          fileList.appendChild(div);
         });
+      }
 
-        const data = await response.json();
-        
-        if (!response.ok) {
-          throw new Error(data.error || 'Analysis failed');
-        }
-        
-        // Convert markdown-style bold from AI response to HTML
-        let formattedSummary = data.summary
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\n/g, '<br>');
+      function removeFile(index) {
+        uploadedFiles.splice(index, 1);
+        displayFileList();
+        analyzeBtn.style.display = uploadedFiles.length > 0 ? 'block' : 'none';
+      }
 
-        document.getElementById('resultContent').innerHTML = `
+      // Analyze documents
+      analyzeBtn.addEventListener('click', async () => {
+        if (uploadedFiles.length === 0) return;
+
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = '⏳ Analyzing...';
+
+        try {
+          const formData = new FormData();
+          // The backend expects field "document"
+          formData.append('document', uploadedFiles[0]);
+
+          const response = await fetch(`${API_URL}/tax/analyze`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            },
+            body: formData
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Analysis failed');
+          }
+
+          // Convert markdown-style bold from AI response to HTML
+          let formattedSummary = data.summary
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+
+          document.getElementById('resultContent').innerHTML = `
           <div class="insight-item">
             <h4>🤖 AI Analysis Report</h4>
             <p>${formattedSummary}</p>
           </div>
         `;
-        document.getElementById('analysisResult').classList.add('active');
-        document.getElementById('analysisResult').scrollIntoView({ behavior: 'smooth' });
-        
-        // Add to history
-        addToHistory(uploadedFiles[0].name);
-        
-        showMessage('✓ Analysis completed successfully!', 'success');
-      } catch (error) {
-        showMessage('Error analyzing documents: ' + error.message, 'error');
-      } finally {
-        analyzeBtn.disabled = false;
-        analyzeBtn.textContent = '🤖 Analyze Documents';
-      }
-    });
+          document.getElementById('analysisResult').classList.add('active');
+          document.getElementById('analysisResult').scrollIntoView({ behavior: 'smooth' });
 
+          // Add to history
+          addToHistory(uploadedFiles[0].name);
 
-    function addToHistory(description) {
-      const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
-      history.unshift({
-        date: new Date().toLocaleDateString(),
-        time: new Date().toLocaleTimeString(),
-        description: description,
-        status: 'Completed'
+          showMessage('✓ Analysis completed successfully!', 'success');
+        } catch (error) {
+          showMessage('Error analyzing documents: ' + error.message, 'error');
+        } finally {
+          analyzeBtn.disabled = false;
+          analyzeBtn.textContent = '🤖 Analyze Documents';
+        }
       });
-      
-      // Keep last 10 analyses
-      history.splice(10);
-      localStorage.setItem('analysisHistory', JSON.stringify(history));
-      
-      displayHistory();
-    }
 
-    function displayHistory() {
-      const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
-      const historyContent = document.getElementById('historyContent');
-      
-      if (history.length === 0) {
-        historyContent.innerHTML = '<p style="text-align: center; color: #9ca3af;">No analysis history yet.</p>';
-        return;
+
+      function addToHistory(description) {
+        const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+        history.unshift({
+          date: new Date().toLocaleDateString(),
+          time: new Date().toLocaleTimeString(),
+          description: description,
+          status: 'Completed'
+        });
+
+        // Keep last 10 analyses
+        history.splice(10);
+        localStorage.setItem('analysisHistory', JSON.stringify(history));
+
+        displayHistory();
       }
 
-      historyContent.innerHTML = history.map(item => `
+      function displayHistory() {
+        const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+        const historyContent = document.getElementById('historyContent');
+
+        if (history.length === 0) {
+          historyContent.innerHTML = '<p style="text-align: center; color: #9ca3af;">No analysis history yet.</p>';
+          return;
+        }
+
+        historyContent.innerHTML = history.map(item => `
         <div class="history-item">
           <div class="date">${item.date} at ${item.time}</div>
           <div class="name">${item.description}</div>
           <div class="status">✓ ${item.status}</div>
         </div>
       `).join('');
-    }
+      }
 
-    function showMessage(text, type = 'error') {
-      const div = document.createElement('div');
-      div.className = type;
-      div.textContent = text;
-      
-      const messages = document.getElementById('messages');
-      messages.innerHTML = '';
-      messages.appendChild(div);
-      
-      setTimeout(() => div.remove(), 5000);
-    }
+      function showMessage(text, type = 'error') {
+        const div = document.createElement('div');
+        div.className = type;
+        div.textContent = text;
 
-    // Load history on page load
-    displayHistory();
+        const messages = document.getElementById('messages');
+        messages.innerHTML = '';
+        messages.appendChild(div);
+
+        setTimeout(() => div.remove(), 5000);
+      }
+
+      // Load history on page load
+      displayHistory();
     }); // Close DOMContentLoaded
   </script>
 </body>
+
 </html>

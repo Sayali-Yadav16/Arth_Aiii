@@ -15,10 +15,10 @@ if (ChatbotState.initialized) {
   // ===============================
   // CONFIG
   // ===============================
-  const GEMINI_API_KEY = 'AIzaSyDNxuIB3JwtUqVpWm2FNg1j0-PSfLszOeg';
+  const GEMINI_API_KEY = 'AIzaSyBaBytKVZG8VHe8lK30UqsdGdCRhOjIBKg';
 
   const GEMINI_ENDPOINT =
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`;
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
   // ===============================
   // STATE
