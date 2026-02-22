@@ -12,19 +12,22 @@ const app = express();
 
 /* ✅ CORS CONFIGURATION (LOCAL + PRODUCTION) */
 const allowedOrigins = [
-  'http://localhost:3000',                 // local frontend
-  'http://localhost:5173',                 // if using Vite
-  process.env.FRONTEND_URL                // deployed frontend (set in Render env)
-];
+  'http://localhost:3000',
+  'http://localhost:5173',
+  process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/$/, "") : null
+].filter(Boolean);
 
 app.use(cors({
   origin: function (origin, callback) {
-    // allow requests with no origin (like Postman or mobile apps)
     if (!origin) return callback(null, true);
 
-    if (allowedOrigins.includes(origin)) {
+    // Normalize origin to compare (remove trailing slash if any, though browsers don't usually send it)
+    const normalizedOrigin = origin.replace(/\/$/, "");
+
+    if (allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true);
     } else {
+      console.warn(`CORS blocked for origin: ${origin}`);
       return callback(new Error('CORS not allowed for this origin'));
     }
   },
