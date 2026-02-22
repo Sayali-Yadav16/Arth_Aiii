@@ -8,38 +8,58 @@ const path = require('path');
 
 dotenv.config();
 
-
 const app = express();
-app.use(cors());
+
+/* ✅ CORS CONFIGURATION (LOCAL + PRODUCTION) */
+const allowedOrigins = [
+  'http://localhost:3000',                 // local frontend
+  'http://localhost:5173',                 // if using Vite
+  process.env.FRONTEND_URL                // deployed frontend (set in Render env)
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    // allow requests with no origin (like Postman or mobile apps)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    } else {
+      return callback(new Error('CORS not allowed for this origin'));
+    }
+  },
+  credentials: true
+}));
+
+/* ✅ BODY PARSER */
 app.use(express.json());
 
-
-
-
-
-// Serve frontend static files
+/* ✅ SERVE FRONTEND (if you are using same repo build) */
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-// Routes
+/* ✅ API ROUTES */
 app.use('/api/auth', authRoutes);
 app.use('/api/tax', taxRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 
+/* ✅ TEST ROUTE */
 app.get('/', (req, res) => {
   res.json({ message: 'TaxBuddy backend running' });
 });
 
-// Global error handler
+/* ✅ GLOBAL ERROR HANDLER */
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
+  res.status(err.status || 500).json({
+    error: err.message || 'Internal server error'
+  });
 });
 
 const PORT = process.env.PORT || 4000;
 
-// start server with error handling
+/* ✅ START SERVER */
 const server = app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log('Server running on port ${PORT}');
 });
 
 server.on('error', (err) => {

@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:4000/api';
+const API_URL = 'https://arth-aiii.onrender.com/';
 
 // Don't call AI endpoints on page load. Attach handlers so calls happen only on user clicks.
 document.addEventListener('DOMContentLoaded', () => {

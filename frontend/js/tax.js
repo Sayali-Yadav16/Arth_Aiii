@@ -1,5 +1,5 @@
 // Get API base URL
-const API_URL = 'http://localhost:4000/api';
+const API_URL = 'https://arth-aiii.onrender.com/';
 const token = localStorage.getItem('tb_token');
 
 
