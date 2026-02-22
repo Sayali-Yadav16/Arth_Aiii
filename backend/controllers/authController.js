@@ -21,7 +21,11 @@ async function signup(req, res, next) {
 
     const hashed = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await createUser(name, email, hashed);
-    const token = jwt.sign({ id: user.id, email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+    const token = jwt.sign(
+      { id: user.id, email },
+      process.env.JWT_SECRET || 'fallback_secret_keep_it_safe',
+      { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    );
 
     res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
   } catch (err) {
@@ -44,7 +48,11 @@ async function login(req, res, next) {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ error: 'Invalid credentials' });
 
-    const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET || 'fallback_secret_keep_it_safe',
+      { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    );
 
     res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
   } catch (err) {
